@@ -73,3 +73,20 @@ class WorkAtHeight(models.Model):
 class ColdWork(models.Model):
     epermit = models.ForeignKey(EPermit, on_delete=models.CASCADE)
     applicable = models.BooleanField(default=True)
+
+
+# Predefined options for epermit_type: one entry per type table
+TYPE_MODELS = {
+    "work_at_height": WorkAtHeight,
+    "cold_work": ColdWork,
+}
+
+
+def sync_epermit_type(epermit_id):
+    """Rebuild epermit_type from the applicable type rows of this permit."""
+    types = [
+        code
+        for code, model in TYPE_MODELS.items()
+        if model.objects.filter(epermit_id=epermit_id, applicable=True).exists()
+    ]
+    EPermit.objects.filter(pk=epermit_id).update(epermit_type=types)
