@@ -61,18 +61,18 @@
   <div class="module aligned">
     <h2>Additional PPE</h2>
     <div class="form-row">
-      <ul>
-        {% for label in additional_ppe_labels %}<li>{{ label }}</li>{% empty %}<li>-</li>{% endfor %}
-      </ul>
+      {% if additional_ppe_labels %}
+        <ul>{% for label in additional_ppe_labels %}<li>{{ label }}</li>{% endfor %}</ul>
+      {% else %}N/A{% endif %}
     </div>
   </div>
 
   <div class="module aligned">
     <h2>Additional certificates required</h2>
     <div class="form-row">
-      <ul>
-        {% for label in certificate_labels %}<li>{{ label }}</li>{% empty %}<li>None</li>{% endfor %}
-      </ul>
+      {% if certificate_labels %}
+        <ul>{% for label in certificate_labels %}<li>{{ label }}</li>{% endfor %}</ul>
+      {% else %}N/A{% endif %}
     </div>
   </div>
 
@@ -80,21 +80,21 @@
   <div class="module aligned">
     <h2>Other precautions</h2>
     <div class="form-row">
-      <ol>
-        {% for item in original.other_precautions %}<li>{{ item }}</li>{% empty %}<li>-</li>{% endfor %}
-      </ol>
+      {% if original.other_precautions %}
+        <ol>{% for item in original.other_precautions %}<li>{{ item }}</li>{% endfor %}</ol>
+      {% else %}N/A{% endif %}
     </div>
   </div>
 
   <div class="module aligned">
     <h2>Tooling</h2>
     <div class="form-row">
-      <ol>
-        {% for item in original.tooling %}<li>{{ item }}</li>{% empty %}<li>-</li>{% endfor %}
-      </ol>
+      {% if original.tooling %}
+        <ol>{% for item in original.tooling %}<li>{{ item }}</li>{% endfor %}</ol>
+      {% else %}N/A{% endif %}
     </div>
   </div>
-  
+
 
   <div class="module aligned">
     <h2>Record</h2>

@@ -55,6 +55,9 @@ class PrecautionsWidget(forms.Widget):
     def value_from_datadict(self, data, files, name):
         return data.getlist(name)
 
+    def value_omitted_from_data(self, data, files, name):
+        return False  # an empty list is a real value, not a missing field
+
     def render(self, name, value, attrs=None, renderer=None):
         items = [str(v) for v in value] if isinstance(value, (list, tuple)) else []
         if not items:
@@ -92,6 +95,9 @@ class ChecklistWithExtrasWidget(forms.Widget):
 
     def value_from_datadict(self, data, files, name):
         return data.getlist(name) + data.getlist(f"{name}_extra")
+
+    def value_omitted_from_data(self, data, files, name):
+        return False  # nothing ticked and no extras means an empty list
 
     def render(self, name, value, attrs=None, renderer=None):
         values = [str(v) for v in value] if isinstance(value, (list, tuple)) else []

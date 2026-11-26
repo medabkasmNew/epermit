@@ -57,7 +57,6 @@ class EPermit(models.Model):
     status = models.CharField(max_length=10, choices=PermitStatus.choices, default=PermitStatus.PENDING)
     epermit_type = models.JSONField(
         default=list,
-        blank=True,
         validators=[validate_permit_types],
     )  # e.g. ["work_at_height", "cold_work"]
     other_precautions = models.JSONField(

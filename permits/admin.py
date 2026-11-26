@@ -15,12 +15,16 @@ class EPermitAdminForm(forms.ModelForm):
     epermit_type = forms.MultipleChoiceField(
         choices=PermitType.choices,
         widget=forms.CheckboxSelectMultiple,
-        required=False,
+        required=True,
     )
     other_precautions = FreeTextListField(required=False)
+
     tooling = FreeTextListField(required=False)
+
     mandatory_ppe = ChecklistWithExtrasField(choices=MandatoryPPE.choices, locked=True, required=False)
+
     additional_ppe = ChecklistWithExtrasField(choices=AdditionalPPE.choices, required=False)
+
     additional_certificates = forms.MultipleChoiceField(
         choices=AdditionalCertificate.choices,
         widget=forms.CheckboxSelectMultiple,
