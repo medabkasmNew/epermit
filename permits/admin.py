@@ -18,6 +18,7 @@ class EPermitAdminForm(forms.ModelForm):
         required=False,
     )
     other_precautions = FreeTextListField(required=False)
+    tooling = FreeTextListField(required=False)
     mandatory_ppe = ChecklistWithExtrasField(choices=MandatoryPPE.choices, locked=True, required=False)
     additional_ppe = ChecklistWithExtrasField(choices=AdditionalPPE.choices, required=False)
     additional_certificates = forms.MultipleChoiceField(

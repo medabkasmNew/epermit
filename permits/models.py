@@ -32,6 +32,12 @@ class EPermit(models.Model):
         related_name="epermits_supervised",
     )
 
+    tooling = models.JSONField(
+        default=list,
+        blank=True,
+        validators=[validate_free_text_list],
+    )  # free-text items, may be empty
+
     mandatory_ppe = models.JSONField(
         default=list,
         validators=[validate_mandatory_ppe],

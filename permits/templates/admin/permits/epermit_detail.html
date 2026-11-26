@@ -75,7 +75,7 @@
       </ul>
     </div>
   </div>
-  
+
 
   <div class="module aligned">
     <h2>Other precautions</h2>
@@ -85,6 +85,16 @@
       </ol>
     </div>
   </div>
+
+  <div class="module aligned">
+    <h2>Tooling</h2>
+    <div class="form-row">
+      <ol>
+        {% for item in original.tooling %}<li>{{ item }}</li>{% empty %}<li>-</li>{% endfor %}
+      </ol>
+    </div>
+  </div>
+  
 
   <div class="module aligned">
     <h2>Record</h2>
