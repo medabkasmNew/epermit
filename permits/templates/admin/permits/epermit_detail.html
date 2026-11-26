@@ -50,6 +50,34 @@
   </div>
 
   <div class="module aligned">
+    <h2>Mandatory PPE</h2>
+    <div class="form-row">
+      <ul>
+        {% for label in mandatory_ppe_labels %}<li>{{ label }}</li>{% empty %}<li>-</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="module aligned">
+    <h2>Additional PPE</h2>
+    <div class="form-row">
+      <ul>
+        {% for label in additional_ppe_labels %}<li>{{ label }}</li>{% empty %}<li>-</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="module aligned">
+    <h2>Additional certificates required</h2>
+    <div class="form-row">
+      <ul>
+        {% for label in certificate_labels %}<li>{{ label }}</li>{% empty %}<li>None</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  
+
+  <div class="module aligned">
     <h2>Other precautions</h2>
     <div class="form-row">
       <ol>

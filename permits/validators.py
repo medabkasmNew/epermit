@@ -1,7 +1,6 @@
 from django.core.exceptions import ValidationError
 
-from .constants import PermitType , MandatoryPPE
-
+from .constants import AdditionalCertificate, MandatoryPPE, PermitType
 MAX_ITEM_LENGTH = 50
 
 

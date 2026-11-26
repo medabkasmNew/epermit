@@ -6,8 +6,8 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
 
-from .constants import PermitType
-from .forms import FreeTextListField
+from .constants import AdditionalCertificate, AdditionalPPE, MandatoryPPE, PermitType
+from .forms import ChecklistWithExtrasField, FreeTextListField
 from .models import EPermit
 
 
@@ -18,6 +18,13 @@ class EPermitAdminForm(forms.ModelForm):
         required=False,
     )
     other_precautions = FreeTextListField(required=False)
+    mandatory_ppe = ChecklistWithExtrasField(choices=MandatoryPPE.choices, locked=True, required=False)
+    additional_ppe = ChecklistWithExtrasField(choices=AdditionalPPE.choices, required=False)
+    additional_certificates = forms.MultipleChoiceField(
+        choices=AdditionalCertificate.choices,
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
 
     class Meta:
         model = EPermit
@@ -67,12 +74,18 @@ class EPermitAdmin(admin.ModelAdmin):
         if not self.has_view_permission(request, obj):
             raise PermissionDenied
 
-        labels = dict(PermitType.choices)
+        def labels_for(items, choices):
+            names = dict(choices)
+            return [names.get(item, item) for item in items]  # extras keep their typed text
+
         context = {
             **self.admin_site.each_context(request),
             "opts": self.model._meta,
             "original": obj,
             "title": f"Permit {obj.permit_number}",
-            "type_labels": [labels.get(t, t) for t in obj.epermit_type],
+            "type_labels": labels_for(obj.epermit_type, PermitType.choices),
+            "mandatory_ppe_labels": labels_for(obj.mandatory_ppe, MandatoryPPE.choices),
+            "additional_ppe_labels": labels_for(obj.additional_ppe, AdditionalPPE.choices),
+            "certificate_labels": labels_for(obj.additional_certificates, AdditionalCertificate.choices),
         }
         return TemplateResponse(request, "admin/permits/epermit_detail.html", context)
