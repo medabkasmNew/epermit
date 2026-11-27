@@ -43,3 +43,13 @@ class AdditionalCertificate(models.TextChoices):
     CONFINED_SPACE = "confined_space", "Confined space"
     ELECTRICAL_WORK = "electrical_work", "Travaux électriques"
     X_RAY_WORK = "x_ray_work", "X-Ray work"
+
+class Tooling(models.TextChoices):
+    """Predefined tooling options."""
+    LADDERS = "ladders", "Ladders"
+    SCAFFOLDS = "scaffolds", "Scaffolds"
+    PODIUMS = "podiums", "Podiums"
+    TOWER_SCAFFOLDS = "tower_scaffolds", "Tower scaffolds"
+    VERTICAL_LIFTS = "vertical_lifts", "Vertical lifts"
+    BOOM_TYPE_LIFTS = "boom_type_lifts", "Boom type lifts"
+    MAIN_LIFT = "main_lift", "Main lift"

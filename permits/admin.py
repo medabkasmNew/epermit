@@ -5,10 +5,12 @@ from django.http import Http404
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
-
-from .constants import AdditionalCertificate, AdditionalPPE, MandatoryPPE, PermitType
 from .forms import ChecklistWithExtrasField, FreeTextListField
 from .models import EPermit
+from .constants import (
+    AdditionalCertificate, AdditionalPPE, MandatoryPPE, PermitType, Tooling,
+)
+
 
 
 class EPermitAdminForm(forms.ModelForm):
@@ -19,7 +21,7 @@ class EPermitAdminForm(forms.ModelForm):
     )
     other_precautions = FreeTextListField(required=False)
 
-    tooling = FreeTextListField(required=False)
+    tooling = ChecklistWithExtrasField(choices=Tooling.choices, required=False)
 
     mandatory_ppe = ChecklistWithExtrasField(choices=MandatoryPPE.choices, locked=True, required=False)
 
@@ -92,5 +94,6 @@ class EPermitAdmin(admin.ModelAdmin):
             "mandatory_ppe_labels": labels_for(obj.mandatory_ppe, MandatoryPPE.choices),
             "additional_ppe_labels": labels_for(obj.additional_ppe, AdditionalPPE.choices),
             "certificate_labels": labels_for(obj.additional_certificates, AdditionalCertificate.choices),
+            "tooling_labels": labels_for(obj.tooling, Tooling.choices),
         }
         return TemplateResponse(request, "admin/permits/epermit_detail.html", context)

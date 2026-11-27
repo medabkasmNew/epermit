@@ -89,8 +89,8 @@
   <div class="module aligned">
     <h2>Tooling</h2>
     <div class="form-row">
-      {% if original.tooling %}
-        <ol>{% for item in original.tooling %}<li>{{ item }}</li>{% endfor %}</ol>
+      {% if tooling_labels %}
+        <ul>{% for label in tooling_labels %}<li>{{ label }}</li>{% endfor %}</ul>
       {% else %}N/A{% endif %}
     </div>
   </div>
