@@ -54,7 +54,7 @@ class EPermit(models.Model):
         validators=[validate_additional_certificates],
     )  # e.g. ["work_at_height", "x_ray_work"]; [] means none required
 
-    status = models.CharField(max_length=10, choices=PermitStatus.choices, default=PermitStatus.PENDING)
+    status = models.CharField(max_length=10, choices=PermitStatus.choices, default=PermitStatus.DRAFT)
     epermit_type = models.JSONField(
         default=list,
         validators=[validate_permit_types],

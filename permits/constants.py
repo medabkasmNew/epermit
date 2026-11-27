@@ -13,6 +13,7 @@ class PermitType(models.TextChoices):
 
 
 class PermitStatus(models.TextChoices):
+    DRAFT = "draft", "Draft"
     PENDING = "pending", "Pending"
     APPROVED = "approved", "Approved"
     CLOSED = "closed", "Closed"
