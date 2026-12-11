@@ -4,6 +4,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from .serializers import WhoAmISerializer
 
 logger = logging.getLogger(__name__)
 
@@ -51,17 +52,12 @@ class WhoAmIView(APIView):
             )
 
         try:
+            data = WhoAmISerializer(user).data
             return Response(
                 {
                     "details": "User information retrieved successfully.",
                     "status": status.HTTP_200_OK,
-                    "data": {
-                        "badge_number": user.badge_number,
-                        "first_name": user.first_name,
-                        "last_name": user.last_name,
-                        "role": user.role,
-                        "level": user.level,
-                    },
+                    "data": data ,
                 },
                 status=status.HTTP_200_OK,
             )
