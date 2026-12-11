@@ -3,6 +3,7 @@ from django.core.validators import RegexValidator
 from django.db import models
 from .constants import Role,Department
 from .validators import validate_algerian_phone
+from .constants import Role, Department, ROLE_LEVEL
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
@@ -37,7 +38,7 @@ class User(AbstractUser):
         validators=[RegexValidator(r"^\d{4}$", "Badge number must be exactly 4 digits.")],
     )
     # first_name, last_name, email, password come from AbstractUser
-    department = models.CharField(max_length=30, choices=Department.choices)
+    departement = models.CharField(max_length=30, choices=Department.choices)
     phone_number = models.CharField(max_length=10, validators=[validate_algerian_phone])
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.OPERATOR)
 
@@ -45,6 +46,9 @@ class User(AbstractUser):
     REQUIRED_FIELDS = ["first_name", "last_name"]
 
     objects = UserManager()
+    @property
+    def level(self) -> int:
+        return ROLE_LEVEL[self.role]
 
     def __str__(self):
         return self.badge_number

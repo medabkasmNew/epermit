@@ -12,6 +12,18 @@ class Role(models.TextChoices):
     DEPARTEMENT_CHIEF = "departement_chief", "Departement chief"
     MANAGER = "manager", "Manager"
     ADMIN = "admin", "Admin"
+
+ROLE_LEVEL = {
+    Role.ADMIN: 0,
+    Role.OPERATOR: 1,
+    Role.TECHNICIEN: 2,
+    Role.FORMAN: 3,
+    Role.ENGINEER: 4,
+    Role.TEAM_LEADER: 5,
+    Role.DEPARTEMENT_CHIEF: 6,
+    Role.MANAGER: 7,
+}
+
 class Department(models.TextChoices):
     WIRERODE = 'wirerode', 'Wirerode'
     QA = 'qa', 'QA'
