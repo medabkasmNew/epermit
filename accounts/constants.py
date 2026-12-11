@@ -4,14 +4,15 @@ from django.db import models
 
 
 class Role(models.TextChoices):
+    ADMIN = "admin", "Admin"
     OPERATOR = "operator", "Operator"
     TECHNICIEN = "technicien", "Technicien"
     FORMAN = "forman", "Forman"
     ENGINEER = "engineer", "Engineer"
     TEAM_LEADER = "team_leader", "Team leader"
-    DEPARTEMENT_CHIEF = "departement_chief", "Departement chief"
+    DEPARTMENT_CHIEF = "department_chief", "Department chief" 
     MANAGER = "manager", "Manager"
-    ADMIN = "admin", "Admin"
+
 
 ROLE_LEVEL = {
     Role.ADMIN: 0,
@@ -20,7 +21,7 @@ ROLE_LEVEL = {
     Role.FORMAN: 3,
     Role.ENGINEER: 4,
     Role.TEAM_LEADER: 5,
-    Role.DEPARTEMENT_CHIEF: 6,
+    Role.DEPARTMENT_CHIEF: 6,
     Role.MANAGER: 7,
 }
 
