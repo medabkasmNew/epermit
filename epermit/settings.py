@@ -154,3 +154,16 @@ SIMPLE_JWT = {
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+'''
+When you deploy behind Nginx, add the defence-in-depth headers (sanitization already handles the threat — this catches regressions):
+
+nginx
+location /media/ {
+    alias /path/to/media/;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Content-Disposition "attachment" always;
+    add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+    default_type application/octet-stream;
+}
+'''
