@@ -1,9 +1,15 @@
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
+from PIL import Image, UnidentifiedImageError
+
+Image.MAX_IMAGE_PIXELS = 25_000_000
+
 
 validate_algerian_phone = RegexValidator(
-    regex=r"^0[567]\d{8}$",
-    message="Enter an Algerian mobile number.",
+    r"^0[567]\d{8}$",
+    "Enter a valid Algerian phone number (e.g. 0551234567).",
 )
+
 
 def validate_profile_pic(file):
     """
@@ -15,17 +21,13 @@ def validate_profile_pic(file):
     Checks:
       1. file is present
       2. declared content type is image/*
-      3. size <= MAX_PROFILE_PIC_SIZE
-      4. bytes decode as a real image (defeats renamed executables)
+      3. bytes decode as a real image
     """
     if not file:
         raise ValidationError("profile_pic file is required.")
 
     if not file.content_type.startswith("image/"):
         raise ValidationError("profile_pic must be an image.")
-
-    if file.size > MAX_PROFILE_PIC_SIZE:
-        raise ValidationError("profile_pic must be 5 MB or smaller.")
 
     try:
         img = Image.open(file)
