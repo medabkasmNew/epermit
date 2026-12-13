@@ -60,7 +60,11 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.OPERATOR,
     )
-
+    profile_pic = models.ImageField(
+        upload_to="profiles/",
+        null=True,
+        blank=True,
+    )
     USERNAME_FIELD = "badge_number"
     REQUIRED_FIELDS = ["first_name", "last_name"]
 
