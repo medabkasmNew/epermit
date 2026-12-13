@@ -28,3 +28,22 @@ class LoginSerializer(serializers.Serializer):
             raise serializers.ValidationError("This account is disabled.")
         attrs["user"] = user
         return attrs
+
+class ProfileSerializer(serializers.ModelSerializer):
+    permits_number = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = (
+            "badge_number",
+            "first_name",
+            "last_name",
+            "role",
+            "permits_number",
+            "profile_pic",
+        )
+        read_only_fields = fields
+
+    def get_permits_number(self, obj):
+        # TODO: count permits once Permit model exists
+        return 0
