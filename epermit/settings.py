@@ -139,8 +139,19 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],
+    "DEFAULT_PARSER_CLASSES": [
+        "epermit.parsers.SafeJSONParser",
+        "rest_framework.parsers.FormParser",
+        "rest_framework.parsers.MultiPartParser",
+    ],
+
     "EXCEPTION_HANDLER": "accounts.exceptions.envelope_exception_handler",
-    "DEFAULT_THROTTLE_RATES": {"profile_pic": "10/hour"},
+    "DEFAULT_THROTTLE_RATES": {
+        "profile_pic": "10/hour",
+        "password_change": "5/hour",
+        "login": "10/min",       # per IP — enough for real users, blocks scripted guessing
+        },
+    
 }
 
 # SimpleJWT

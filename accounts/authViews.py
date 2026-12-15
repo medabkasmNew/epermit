@@ -2,14 +2,22 @@ import logging
 from collections.abc import Mapping
 
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .serializers import WhoAmISerializer
+
+from .serializers import WhoAmISerializer
+
+throttle_classes = [ScopedRateThrottle]
+throttle_scope = "login"
 
 logger = logging.getLogger(__name__)
 
@@ -145,5 +153,81 @@ class LogoutView(APIView):
             logger.exception("logout failed")
             return api_response(
                 "Unable to complete logout.",
+                status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+class ChangePasswordView(APIView):
+    """
+    Change the authenticated user's password.
+
+    200 OK           — password changed
+    400 Bad Request  — body not a JSON object, missing/invalid fields,
+                       wrong current password, weak new password
+    401 Unauthorized — not authenticated
+    429 Too Many Requests — throttled
+    500 Server Error — unexpected failure
+
+    Existing tokens remain valid after a successful change (no forced
+    logout). The access token expires within 10 min, the refresh within
+    3 days, or on explicit logout.
+    """
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "password_change"
+
+    def post(self, request):
+        body = request.data
+        if not isinstance(body, Mapping):
+            return api_response(
+                "Request body must be a JSON object.",
+                status.HTTP_400_BAD_REQUEST,
+            )
+
+        current_password = body.get("current_password")
+        new_password = body.get("new_password")
+
+        if not current_password or not new_password:
+            return api_response(
+                "current_password and new_password are required.",
+                status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not isinstance(current_password, str) or not isinstance(new_password, str):
+            return api_response(
+                "current_password and new_password must be strings.",
+                status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not request.user.check_password(current_password):
+            return api_response(
+                "Current password is incorrect.",
+                status.HTTP_400_BAD_REQUEST,
+            )
+
+        if new_password == current_password:
+            return api_response(
+                "New password must differ from current password.",
+                status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            validate_password(new_password, user=request.user)
+        except DjangoValidationError as exc:
+            return api_response(
+                " ".join(exc.messages) if exc.messages else "Invalid new password.",
+                status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            request.user.set_password(new_password)
+            request.user.save(update_fields=["password"])
+            return api_response("Password changed successfully.", status.HTTP_200_OK)
+        except Exception:
+            logger.exception(
+                "password change failed for user_id=%s", request.user.id
+            )
+            return api_response(
+                "Unable to change password.",
                 status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
