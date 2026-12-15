@@ -139,6 +139,8 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],
+    "EXCEPTION_HANDLER": "accounts.exceptions.envelope_exception_handler",
+    "DEFAULT_THROTTLE_RATES": {"profile_pic": "10/hour"},
 }
 
 # SimpleJWT

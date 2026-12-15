@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Mapping
 
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -14,8 +15,8 @@ class RefreshView(APIView):
     """
     Exchange a refresh token for a new access token.
 
-    200 OK           — success, returns new access + rotated refresh
-    400 Bad Request  — missing refresh field
+    200 OK           — success, returns new access + refresh
+    400 Bad Request  — non-object body, missing refresh field, or refresh not a string
     401 Unauthorized — invalid / expired / blacklisted refresh token
     500 Server Error — unexpected failure
     """
@@ -23,12 +24,33 @@ class RefreshView(APIView):
     authentication_classes = []
 
     def post(self, request):
-        refresh_token = request.data.get("refresh")
+        body = request.data
+        if not isinstance(body, Mapping):
+            return Response(
+                {
+                    "details": "Request body must be a JSON object.",
+                    "status": status.HTTP_400_BAD_REQUEST,
+                    "data": None,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        refresh_token = body.get("refresh")
 
         if not refresh_token:
             return Response(
                 {
                     "details": "refresh is required.",
+                    "status": status.HTTP_400_BAD_REQUEST,
+                    "data": None,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not isinstance(refresh_token, str):
+            return Response(
+                {
+                    "details": "refresh must be a string.",
                     "status": status.HTTP_400_BAD_REQUEST,
                     "data": None,
                 },

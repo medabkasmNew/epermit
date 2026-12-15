@@ -15,7 +15,7 @@ class Role(models.TextChoices):
 
 
 ROLE_LEVEL = {
-    Role.ADMIN: 0,
+    Role.ADMIN: 10,
     Role.OPERATOR: 1,
     Role.TECHNICIEN: 2,
     Role.FORMAN: 3,

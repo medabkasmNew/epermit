@@ -30,6 +30,8 @@ class LoginSerializer(serializers.Serializer):
         return attrs
 
 class ProfileSerializer(serializers.ModelSerializer):
+    role_display = serializers.CharField(source="get_role_display", read_only=True)
+    level = serializers.IntegerField(read_only=True)
     permits_number = serializers.SerializerMethodField()
 
     class Meta:
@@ -39,6 +41,8 @@ class ProfileSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "role",
+            "role_display",
+            "level",
             "permits_number",
             "profile_pic",
         )
