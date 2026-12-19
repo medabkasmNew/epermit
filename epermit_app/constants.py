@@ -40,11 +40,6 @@ class Likelihood(models.IntegerChoices):
     POSSIBLE = 2, "2 - Possible"
     LIKELY = 3, "3 - Likely"
 
-
-class FileType(models.TextChoices):
-    PHOTO = "photo", "Photo"
-    DOCUMENT = "document", "Document"
-
     
 
 class MandatoryPPE(models.TextChoices):

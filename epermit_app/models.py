@@ -7,7 +7,6 @@ from django.utils import timezone
 from accounts.constants import Department, Role
 
 from .constants import (
-    FileType,
     Likelihood,
     PermitCategory,
     PermitStatus,
@@ -157,17 +156,36 @@ class ControlMeasures(models.Model):
         return f"Control measures - {self.permit}"
 
 
-class Additional(models.Model):
-    """Step 4 - photos (max 5, checked in the view) and attached documents."""
+class PermitPhoto(models.Model):
+    """Step 4 - photos related to the permit (max 5, checked in the view)."""
     permit = models.ForeignKey(
-        Permit, on_delete=models.CASCADE, related_name="additionals",
+        Permit, on_delete=models.CASCADE, related_name="photos",
     )
-    type = models.CharField(max_length=10, choices=FileType.choices)
-    file = models.FileField(upload_to="permits/%Y/%m/")
+    image = models.ImageField(upload_to="permits/photos/%Y/%m/")
     original_name = models.CharField(max_length=255)
     size = models.PositiveIntegerField()
     uploaded_by = models.ForeignKey(
-        User, on_delete=models.PROTECT, related_name="permit_uploads",
+        User, on_delete=models.PROTECT, related_name="permit_photos",
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["uploaded_at"]
+
+    def __str__(self):
+        return self.original_name
+
+
+class PermitDocument(models.Model):
+    """Step 4 - documents attached to the permit."""
+    permit = models.ForeignKey(
+        Permit, on_delete=models.CASCADE, related_name="documents",
+    )
+    file = models.FileField(upload_to="permits/documents/%Y/%m/")
+    original_name = models.CharField(max_length=255)
+    size = models.PositiveIntegerField()
+    uploaded_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="permit_documents",
     )
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
