@@ -34,3 +34,9 @@ def envelope_exception_handler(exc, context):
         "data": None,
     }
     return response
+
+def api_response(details, http_status, data=None):
+    return Response(
+        {"details": details, "status": http_status, "data": data},
+        status=http_status,
+    )

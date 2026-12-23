@@ -60,6 +60,7 @@ class Permit(models.Model):
     def __str__(self):
         return self.number or f"Permit {self.pk}"
 
+
     def save(self, *args, **kwargs):
         adding = self._state.adding
         with transaction.atomic():

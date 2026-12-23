@@ -14,15 +14,11 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .serializers import WhoAmISerializer *
 
-
+from exceptions import api_response
 logger = logging.getLogger(__name__)
 
 
-def api_response(details, http_status, data=None):
-    return Response(
-        {"details": details, "status": http_status, "data": data},
-        status=http_status,
-    )
+
 
 
 class LoginView(APIView):
@@ -116,16 +112,15 @@ class ChangePasswordView(APIView):
     """
     Change the authenticated user's password.
 
-    200 OK           — password changed
-    400 Bad Request  — body not a JSON object, missing/invalid fields,
-                       wrong current password, weak new password
-    401 Unauthorized — not authenticated
+    200 OK           — password changed successfully
+    400 Bad Request  — malformed request, missing/invalid fields,
+                       incorrect current password, or weak new password
+    401 Unauthorized — authentication required
     429 Too Many Requests — throttled
-    500 Server Error — unexpected failure
 
-    Existing tokens remain valid after a successful change (no forced
-    logout). The access token expires within 10 min, the refresh within
-    3 days, or on explicit logout.
+    Existing JWT tokens remain valid after a successful password change.
+    The access token expires within 10 minutes and the refresh token
+    within 3 days, according to the configured token lifetimes.
     """
     permission_classes = [IsAuthenticated]
     throttle_classes = [ScopedRateThrottle]

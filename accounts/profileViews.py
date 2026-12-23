@@ -12,16 +12,10 @@ from rest_framework.views import APIView
 
 from .serializers import ProfileSerializer
 from .validators import validate_and_sanitize_profile_pic
+from exceptions import api_response
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
-
-
-def api_response(details, http_status, data=None):
-    return Response(
-        {"details": details, "status": http_status, "data": data},
-        status=http_status,
-    )
 
 
 def _delete_quietly(storage, name, user_id):
@@ -56,7 +50,7 @@ class ProfileView(APIView):
     throttle_scope = "profile_pic"
 
     def get_throttles(self):
-        # Only the expensive write path is throttled, not GET.
+        # Only the expensive write patch is throttled, not GET.
         if self.request.method == "PATCH":
             return [ScopedRateThrottle()]
         return []

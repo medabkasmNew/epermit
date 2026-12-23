@@ -41,16 +41,6 @@ class WhoAmIView(APIView):
 
     def get(self, request):
         user = request.user
-        if not user or not user.is_authenticated:
-            return Response(
-                {
-                    "details": "Authentication credentials were not provided.",
-                    "status": status.HTTP_401_UNAUTHORIZED,
-                    "data": None,
-                },
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
-
         try:
             data = WhoAmISerializer(user).data
             return Response(

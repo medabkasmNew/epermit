@@ -46,7 +46,7 @@ def validate_and_sanitize_profile_pic(file):
 
     ext = os.path.splitext(file.name or "")[1].lower()
     if ext not in ALLOWED_EXTENSIONS:
-        raise ValidationError("Only JPG, PNG, GIF, and WebP images are allowed.")
+        raise ValidationError("Invalid picture format.")
 
     # Client-supplied: only a cheap early filter. The real check is the decode.
     if getattr(file, "content_type", None) not in ALLOWED_CONTENT_TYPES:
