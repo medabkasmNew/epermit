@@ -1,0 +1,36 @@
+# core/exceptions.py
+import logging
+
+from rest_framework.response import Response
+from rest_framework.views import exception_handler
+
+logger = logging.getLogger(__name__)
+
+
+def _message(data):
+    if isinstance(data, dict):
+        if "detail" in data:
+            return str(data["detail"])
+        first = next(iter(data.values()), None)
+        return _message(first) if first is not None else "Request failed."
+    if isinstance(data, list) and data:
+        return _message(data[0])
+    return str(data) if data else "Request failed."
+
+
+def envelope_exception_handler(exc, context):
+    response = exception_handler(exc, context)
+
+    if response is None:  # not a DRF/Django-recognized exception
+        logger.error("unhandled exception in %s", context.get("view"), exc_info=exc)
+        return Response(
+            {"details": "Internal server error.", "status": 500, "data": None},
+            status=500,
+        )
+
+    response.data = {
+        "details": _message(response.data),
+        "status": response.status_code,
+        "data": None,
+    }
+    return response
