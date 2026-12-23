@@ -15,7 +15,7 @@ from .constants import (
     WorkArea,
 )
 
-User = settings.AUTH_USER_MODEL
+UserModel = settings.AUTH_USER_MODEL
 
 
 class Permit(models.Model):
@@ -34,12 +34,12 @@ class Permit(models.Model):
         max_length=30, choices=Department.choices, editable=False,
     )
     requester = models.ForeignKey(
-        User, on_delete=models.PROTECT, related_name="requested_permits",
+        UserModel, on_delete=models.PROTECT, related_name="requested_permits",
     )
     supervisor = models.ForeignKey(
-        User, on_delete=models.PROTECT, related_name="supervised_permits",
+        UserModel, on_delete=models.PROTECT, related_name="supervised_permits",
     )
-    workers = models.ManyToManyField(User, related_name="permits_as_worker")
+    workers = models.ManyToManyField(UserModel, related_name="permits_as_worker")
 
     start_at = models.DateTimeField()
     end_at = models.DateTimeField()
@@ -47,7 +47,7 @@ class Permit(models.Model):
     work_area = models.CharField(max_length=10, choices=WorkArea.choices)
     scope = models.TextField()
     hse_supervisor = models.ForeignKey(
-        User, on_delete=models.PROTECT, null=True, blank=True,
+        UserModel, on_delete=models.PROTECT, null=True, blank=True,
         related_name="hse_supervised_permits",
     )
 
@@ -148,7 +148,7 @@ class ControlMeasures(models.Model):
     confined_space_controls = models.BooleanField(default=False)
 
     lototo_personnel = models.ManyToManyField(
-        User, blank=True, related_name="lototo_permits",
+        UserModel, blank=True, related_name="lototo_permits",
     )
     additional_measures = models.JSONField(default=list, blank=True)
 
@@ -165,7 +165,7 @@ class PermitPhoto(models.Model):
     original_name = models.CharField(max_length=255)
     size = models.PositiveIntegerField()
     uploaded_by = models.ForeignKey(
-        User, on_delete=models.PROTECT, related_name="permit_photos",
+        UserModel, on_delete=models.PROTECT, related_name="permit_photos",
     )
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
@@ -185,7 +185,7 @@ class PermitDocument(models.Model):
     original_name = models.CharField(max_length=255)
     size = models.PositiveIntegerField()
     uploaded_by = models.ForeignKey(
-        User, on_delete=models.PROTECT, related_name="permit_documents",
+        UserModel, on_delete=models.PROTECT, related_name="permit_documents",
     )
     uploaded_at = models.DateTimeField(auto_now_add=True)
 

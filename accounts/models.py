@@ -4,6 +4,7 @@ from django.db import models
 
 from .constants import Role, Department, ROLE_LEVEL
 from .validators import validate_algerian_phone
+from django.contrib.auth.password_validation import validate_password
 
 
 class UserManager(BaseUserManager):
@@ -11,22 +12,44 @@ class UserManager(BaseUserManager):
 
     def _create_user(self, badge_number, password, **extra_fields):
         if not badge_number:
-            raise ValueError("The badge number is required")
+            raise ValueError("The badge number is required.")
+
+        if not password:
+            raise ValueError("A password is required.")
+
         user = self.model(badge_number=badge_number, **extra_fields)
+        validate_password(password, user)
         user.set_password(password)
+        user.full_clean()
         user.save(using=self._db)
+
         return user
 
-    def create_user(self, badge_number, password=None, **extra_fields):
+    def create_user(self, badge_number, password, **extra_fields):
         extra_fields.setdefault("is_staff", False)
         extra_fields.setdefault("is_superuser", False)
+
+        if extra_fields.get("is_staff") or extra_fields.get("is_superuser"):
+            raise ValueError("Use create_superuser() for privileged accounts.")
+
         return self._create_user(badge_number, password, **extra_fields)
 
-    def create_superuser(self, badge_number, password=None, **extra_fields):
+    def create_superuser(self, badge_number, password, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("role", Role.ADMIN)
+
+        if extra_fields.get("is_staff") is not True:
+            raise ValueError("Superuser must have is_staff=True.")
+
+        if extra_fields.get("is_superuser") is not True:
+            raise ValueError("Superuser must have is_superuser=True.")
+
+        if extra_fields.get("role") != Role.ADMIN:
+            raise ValueError("Superuser must have ADMIN role.")
+
         return self._create_user(badge_number, password, **extra_fields)
+
 
 
 class User(AbstractUser):

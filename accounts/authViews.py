@@ -12,12 +12,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import WhoAmISerializer
+from .serializers import WhoAmISerializer *
 
-from .serializers import WhoAmISerializer
-
-throttle_classes = [ScopedRateThrottle]
-throttle_scope = "login"
 
 logger = logging.getLogger(__name__)
 
@@ -31,80 +27,39 @@ def api_response(details, http_status, data=None):
 
 class LoginView(APIView):
     """
-    Authenticate with badge_number + password and issue JWT tokens.
+        Authenticate a user with badge_number and password, then issue JWT tokens.
 
-    200 OK           — success, returns access + refresh + user
-    400 Bad Request  — body not a JSON object, missing/invalid fields,
-                       or invalid credentials
-    403 Forbidden    — account disabled
-    500 Server Error — unexpected failure
+        200 OK           — authentication successful; returns access, refresh, and user.
+        400 Bad Request  — missing or invalid fields, invalid credentials, or
+                           inactive account (generic message).
+        429 Too Many Requests — login rate limit exceeded.
+        500 Internal Server Error — unexpected server-side failure.
     """
     permission_classes = [AllowAny]
     authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
 
     def post(self, request):
-        body = request.data
-        if not isinstance(body, Mapping):
-            return api_response(
-                "Request body must be a JSON object.",
-                status.HTTP_400_BAD_REQUEST,
-            )
+        serializer = LoginSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
 
-        badge_number = body.get("badge_number")
-        password = body.get("password")
+        user = serializer.validated_data["user"]
 
-        if not badge_number or not password:
-            return api_response(
-                "badge_number and password are required.",
-                status.HTTP_400_BAD_REQUEST,
-            )
+        refresh = RefreshToken.for_user(user)
 
-        if not isinstance(badge_number, str) or not isinstance(password, str):
-            return api_response(
-                "badge_number and password must be strings.",
-                status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            user = authenticate(
-                request=request,
-                badge_number=badge_number,
-                password=password,
-            )
-
-            # Same message for unknown badge and wrong password, so the
-            # endpoint doesn't reveal which badge numbers exist.
-            if user is None:
-                return api_response(
-                    "Invalid badge number or password.",
-                    status.HTTP_400_BAD_REQUEST,
-                )
-
-            # Note: Django's default ModelBackend already returns None for
-            # inactive users, so this branch only runs with a custom backend.
-            if not user.is_active:
-                return api_response(
-                    "This account is disabled.",
-                    status.HTTP_403_FORBIDDEN,
-                )
-
-            refresh = RefreshToken.for_user(user)
-            return api_response(
-                "Login successful.",
-                status.HTTP_200_OK,
-                {
-                    "access": str(refresh.access_token),
-                    "refresh": str(refresh),
-                    "user": WhoAmISerializer(user).data,
-                },
-            )
-        except Exception:
-            # Never log the password; the badge is enough to trace the failure.
-            logger.exception("login failed for badge=%s", badge_number)
-            return api_response(
-                "Unable to complete login.",
-                status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+        return api_response(
+            "Login successful.",
+            status.HTTP_200_OK,
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "user": WhoAmISerializer(user).data,
+            },
+        )
 
 
 class LogoutView(APIView):
@@ -177,57 +132,19 @@ class ChangePasswordView(APIView):
     throttle_scope = "password_change"
 
     def post(self, request):
-        body = request.data
-        if not isinstance(body, Mapping):
-            return api_response(
-                "Request body must be a JSON object.",
-                status.HTTP_400_BAD_REQUEST,
-            )
+        serializer = ChangePasswordSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
 
-        current_password = body.get("current_password")
-        new_password = body.get("new_password")
+        user = serializer.validated_data["user"]
+        new_password = serializer.validated_data["new_password"]
 
-        if not current_password or not new_password:
-            return api_response(
-                "current_password and new_password are required.",
-                status.HTTP_400_BAD_REQUEST,
-            )
+        user.set_password(new_password)
+        user.save(update_fields=["password"])
 
-        if not isinstance(current_password, str) or not isinstance(new_password, str):
-            return api_response(
-                "current_password and new_password must be strings.",
-                status.HTTP_400_BAD_REQUEST,
-            )
-
-        if not request.user.check_password(current_password):
-            return api_response(
-                "Current password is incorrect.",
-                status.HTTP_400_BAD_REQUEST,
-            )
-
-        if new_password == current_password:
-            return api_response(
-                "New password must differ from current password.",
-                status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            validate_password(new_password, user=request.user)
-        except DjangoValidationError as exc:
-            return api_response(
-                " ".join(exc.messages) if exc.messages else "Invalid new password.",
-                status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            request.user.set_password(new_password)
-            request.user.save(update_fields=["password"])
-            return api_response("Password changed successfully.", status.HTTP_200_OK)
-        except Exception:
-            logger.exception(
-                "password change failed for user_id=%s", request.user.id
-            )
-            return api_response(
-                "Unable to change password.",
-                status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+        return api_response(
+            "Password changed successfully.",
+            status.HTTP_200_OK,
+        )
