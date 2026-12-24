@@ -1,3 +1,4 @@
+# models.py
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
@@ -21,7 +22,7 @@ UserModel = settings.AUTH_USER_MODEL
 class Permit(models.Model):
     # Step 1 - work information
     number = models.CharField(
-        max_length=30, unique=True, null=True, blank=True, editable=False,
+        max_length=100, unique=True, null=True, blank=True, editable=False,
     )
     permit_category = models.CharField(max_length=20, choices=PermitCategory.choices)
     permit_type = models.CharField(max_length=30, choices=PermitType.choices)
@@ -36,7 +37,7 @@ class Permit(models.Model):
     requester = models.ForeignKey(
         UserModel, on_delete=models.PROTECT, related_name="requested_permits",
     )
-    supervisor = models.ForeignKey(
+    area_supervisor = models.ForeignKey(
         UserModel, on_delete=models.PROTECT, related_name="supervised_permits",
     )
     workers = models.ManyToManyField(UserModel, related_name="permits_as_worker")
@@ -54,12 +55,14 @@ class Permit(models.Model):
     # Step 4 - additional remarks
     additional_remarks = models.TextField(blank=True)
 
+    # Set by the server
+    created_at = models.DateTimeField(auto_now_add=True)
+
     class Meta:
         ordering = ["-id"]
 
     def __str__(self):
         return self.number or f"Permit {self.pk}"
-
 
     def save(self, *args, **kwargs):
         adding = self._state.adding
@@ -67,7 +70,11 @@ class Permit(models.Model):
             super().save(*args, **kwargs)
             if adding and not self.number:
                 # The id only exists after the insert, so the number is set here.
-                self.number = f"ePTW-PTW-{timezone.localtime():%Y%m%d}-{self.pk}"
+                stamp = timezone.localtime(self.created_at)
+                self.number = (
+                    f"ePTW-{self.requester.badge_number}-{self.pk}-"
+                    f"{stamp:%Y%m%d%H%M%S}"
+                )
                 Permit.objects.filter(pk=self.pk).update(number=self.number)
 
 

@@ -151,6 +151,7 @@ REST_FRAMEWORK = {
         "profile_pic": "10/hour",
         "password_change": "5/hour",
         "login": "10/min",       # per IP — enough for real users, blocks scripted guessing
+        "permit_create": "10/min",
         },
     
 }

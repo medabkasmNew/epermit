@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 
 from .serializers import ProfileSerializer
 from .validators import validate_and_sanitize_profile_pic
-from exceptions import api_response
+from .exceptions import api_response
 
 logger = logging.getLogger(__name__)
 User = get_user_model()

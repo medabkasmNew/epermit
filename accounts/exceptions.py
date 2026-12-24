@@ -1,6 +1,10 @@
-# core/exceptions.py
 import logging
 
+from django.core.exceptions import (
+    RequestDataTooBig,
+    TooManyFieldsSent,
+    TooManyFilesSent,
+)
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
@@ -19,6 +23,10 @@ def _message(data):
 
 
 def envelope_exception_handler(exc, context):
+    # Django's upload limits are client errors, but DRF doesn't recognize them.
+    if isinstance(exc, (RequestDataTooBig, TooManyFieldsSent, TooManyFilesSent)):
+        return api_response("Request is too large.", 400)
+
     response = exception_handler(exc, context)
 
     if response is None:  # not a DRF/Django-recognized exception

@@ -40,24 +40,13 @@ class WhoAmIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        user = request.user
-        try:
-            data = WhoAmISerializer(user).data
-            return Response(
-                {
-                    "details": "User information retrieved successfully.",
-                    "status": status.HTTP_200_OK,
-                    "data": data ,
-                },
-                status=status.HTTP_200_OK,
-            )
-        except Exception:
-            logger.exception("whoami failed for user_id=%s", user.id)
-            return Response(
-                {
-                    "details": "Unable to retrieve user information.",
-                    "status": status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    "data": None,
-                },
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+        data = WhoAmISerializer(request.user).data
+
+        return Response(
+            {
+                "details": "User information retrieved successfully.",
+                "status": status.HTTP_200_OK,
+                "data": data,
+            },
+            status=status.HTTP_200_OK,
+        )
